@@ -15,20 +15,24 @@ const srv=http.createServer((q,s)=>{const u=q.url.split('?')[0],f=FILES[u];
  s.writeHead(404);s.end()});
 const wss=new WebSocketServer({server:srv,maxPayload:4096});
 const P=new Map();let nid=1,tier=0,seals=[],fresh=true,ev=[],now=Date.now(),nextDuck=now+120000;
-const byId=new Map(),dgs=new Map(),ports=[];let nextPort=0;const dgOf=x=>x<G.DOFF-1000?null:[...dgs.values()].find(d=>x>=d.m.ox-100&&x<d.m.ox+3000);
+let ixN=0,ixL=null;const byId=new Map(),dgs=new Map(),ports=[];let nextPort=0;const dgOf=x=>x<G.DOFF-1000?null:[...dgs.values()].find(d=>x>=d.m.ox-100&&x<d.m.ox+3000);
 const mobs=[],near=(x,y,r,f)=>{let n=0;for(const p of P.values())if(p.n&&Math.hypot(p.x-x,p.y-y)<r&&(!f||f(p)))n++;return n};
 const inTown=o=>Math.hypot(o.x-TX,o.y-TY)<TR,inPit=o=>Math.hypot(o.x-G.PIT.x,o.y-G.PIT.y)<G.PIT.r,kd=new Map();
-function spawn(m){m.t=MT[m.ti];m.l=m.lv||m.t.l;m.el=!m.t.boss&&!m.t.duck&&R()<.09?1:0;m.af=m.el?Math.floor(R()*AFF.length):0;m.mh=hpOf(m.t,m.l,tier)*(m.el?3.2:1);m.hp=m.mh;m.x=m.hx;m.y=m.hy;m.wx=m.hx;m.wy=m.hy;m.by={};m.cd=0;m.busy=0;m.stun=0;m.slow=0;m.on=0;m.dead=0;m.k=0;m.dash=null;m.sent=''}
+function spawn(m){m.t=MT[m.ti];m.l=m.lv||m.t.l;m.tag='';m.el=!m.t.boss&&!m.t.duck&&R()<(m.dr?.22:.09)?1:0;m.af=m.el?Math.floor(R()*AFF.length):0;m.mh=hpOf(m.t,m.l,tier)*(m.el?3.2:1);m.hp=m.mh;m.x=m.hx;m.y=m.hy;m.wx=m.hx;m.wy=m.hy;m.by={};m.cd=0;m.busy=0;m.stun=0;m.slow=0;m.on=0;m.dead=0;m.k=0;m.dash=null;m.sent=''}
 MT.forEach((t,ti)=>{if(t.duck||t.boss>1)return;if(t.boss){const m={id:nid++,ti,hx:t.x,hy:t.y};spawn(m);mobs.push(m);return}
  });
 // packs, thicker close to Haven, tougher kinds further out
-for(let i=0;i<430;i++){let x,y,d,g=0;do{if(i<95){const a=R()*6.28,q=TR+240+Math.sqrt(R())*3700;x=TX+Math.cos(a)*q;y=TY+Math.sin(a)*q}else{x=150+R()*(W-300);y=150+R()*(H-300)}d=Math.hypot(x-TX,y-TY)}while(++g<200&&(d<TR+230||Math.hypot(x-G.PIT.x,y-G.PIT.y)<G.PIT.r+420||PL.some(p=>Math.hypot(x-p.x,y-p.y)<(p.b?800:330))));
+for(let i=0;i<430;i++){let x,y,d,g=0;do{if(i<95){const a=R()*6.28,q=TR+240+Math.sqrt(R())*3700;x=TX+Math.cos(a)*q;y=TY+Math.sin(a)*q}else{x=150+R()*(W-300);y=150+R()*(H-300)}d=Math.hypot(x-TX,y-TY)}while(++g<200&&(d<TR+230||Math.hypot(x-G.PIT.x,y-G.PIT.y)<G.PIT.r+420||PL.some(p=>Math.hypot(x-p.x,y-p.y)<(p.b?800:330))||G.DREAD.some(z=>Math.hypot(x-z.x,y-z.y)<z.r+260)));
  const z=zone(x,y),base=MT.findIndex(t=>t.z===z&&!t.boss),k=cl(Math.floor(d/2300+R()*1.2-.5),0,2),far=Math.max(0,Math.floor((d-6000)/1700));for(let j=0,n=3+Math.floor(R()*3);j<n;j++){const m={id:nid++,ti:base+(R()<.7?k:Math.max(0,k-1)),hx:cl(x+R()*300-150,60,W-60),hy:cl(y+R()*300-150,60,H-60)};m.lv=Math.max(1,Math.min(MT[m.ti].l+far,1+Math.floor((d-500)/480)));spawn(m);mobs.push(m)}}
 const canGo=(m,x,y)=>!m.dg||(m.dg.m.ok(x-16,y)&&m.dg.m.ok(x+16,y));
 const los=(dg,a,b)=>{if(!dg)return true;const n=Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)/30);for(let i=1;i<n;i++)if(!dg.m.ok(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;return true};
+// Dread zones
+G.DREAD.forEach((z,zi)=>{const kinds=[0,1,2,3,4,5,6,7,8,9,10,11].filter(i=>MT[i].z===zone(z.x,z.y)||i>8);for(let i=0;i<Math.round(z.r/85);i++){const a=i*2.4,q=260+Math.sqrt(i/(z.r/85))*(z.r-380),x=z.x+Math.cos(a)*q,y=z.y+Math.sin(a)*q;for(let j=0,n=4+Math.floor(R()*3);j<n;j++){const m={id:nid++,dr:zi+1,ti:pick(kinds),lv:12,hx:cl(x+R()*300-150,60,W-60),hy:cl(y+R()*300-150,60,H-60)};spawn(m);mobs.push(m)}}
+ const b={id:nid++,dr:zi+1,ti:19,lv:14,hx:z.x,hy:z.y};spawn(b);mobs.push(b)});
+function dreadScale(m){const z=G.DREAD[m.dr-1];let L=0,n=0,K=z.k;for(const p of P.values())if(p.n&&Math.abs(p.x-m.x)<1700&&Math.abs(p.y-m.y)<1700){n++;L=Math.max(L,p.l);if(m.dr===4)K=Math.max(K,p.s.mk||0)}if(!n)return;L=Math.max(8,L+(m.t.boss?2:0));const tag=L+','+K+','+n;if(tag===m.tag)return;const f=m.hp/m.mh;m.tag=tag;m.l=m.lv=L;m.dk=K;m.hpm=G.mpHp(K);m.mh=Math.round(hpOf(m.t,L,tier)*(m.el?3.2:1)*m.hpm*(m.t.boss?1:1+.35*(n-1)));m.hp=Math.max(1,m.mh*f)}
 const E=o=>ev.push(o),lineEnd=(m,a,d)=>m.dg?(()=>{let x=m.x,y=m.y;for(let i=0;i<d;i+=15){const nx=x+Math.cos(a)*15,ny=y+Math.sin(a)*15;if(!canGo(m,nx,ny))break;x=nx;y=ny}return{x,y}})():({x:cl(m.x+Math.cos(a)*d,40,W-40),y:cl(m.y+Math.sin(a)*d,40,H-40)});
 const has=(m,a)=>!!m.dg?.mp&&m.dg.mp.aff.includes(a),board=[];
-const D=(m,k=1)=>Math.round((m.dg?.mp?G.mpDmg(m.dg.mp.lv)*(m.t.boss?(has(m,'bossy')?1.15:1):(has(m,'beefy')?1.15:1)*(has(m,'rage')&&m.hp<m.mh/3?1.5:1)):1)*dmgOf(m.l,tier)*(m.el?1.35:1)*(m.t.boss?1.25:1)*k);
+const D=(m,k=1)=>Math.round((m.dg?.mp?G.mpDmg(m.dg.mp.lv)*(m.t.boss?(has(m,'bossy')?1.15:1):(has(m,'beefy')?1.15:1)*(has(m,'rage')&&m.hp<m.mh/3?1.5:1)):1)*(m.dr?G.mpDmg(m.dk||5):1)*dmgOf(m.l,tier)*(m.el?1.35:1)*(m.t.boss?1.25:1)*k);
 const tele=(m,o,ms,k=1)=>E({k:'t',by:m.id,ms,d:D(m,k),n:m.t.n,...o});
 const shot=(m,a,sp,k=1,r=13)=>E({k:'s',x:Math.round(m.x),y:Math.round(m.y-20),vx:Math.round(Math.cos(a)*sp),vy:Math.round(Math.sin(a)*sp),r,d:D(m,k),n:m.t.n,c:m.t.c});
 const r0=o=>{for(const k in o)if(typeof o[k]==='number')o[k]=Math.round(o[k]);return o};
@@ -49,14 +53,15 @@ function step(){now=Date.now();const dt=.1;
  if(now>nextDuck){nextDuck=now+170000+R()*90000;const ps=[...P.values()].filter(p=>p.n&&!inTown(p));if(ps.length){const p=pick(ps),a=R()*6.28,m={id:nid++,ti:17,lv:p.l,hx:cl(p.x+Math.cos(a)*420,80,W-80),hy:cl(p.y+Math.sin(a)*420,80,H-80),end:now+45000};spawn(m);mobs.push(m);E({k:'msg',s:'A Golden Duck has been sighted near '+p.n+'!',big:1})}}
  if(now>nextPort){nextPort=now+20000;{const c=ports.filter(p=>p.x<G.DOFF&&!p.mp).length;if(c<4){const a=R()*6.28,d=TR+200+(c?R()*5000:R()*500);openPort(TX+Math.cos(a)*d,TY+Math.sin(a)*d,0)}}}
  for(let i=ports.length;i--;)if(now>ports[i].end&&!ports[i].exit){ports.splice(i,1);sendPorts()}
- byId.clear();for(const d of dgs.values())d.live=[];for(const m of mobs){byId.set(m.id,m);if(m.dg&&!m.dead)m.dg.live.push(m)}
+ if(mobs.length!==ixN||mobs[mobs.length-1]!==ixL||full===0){ixN=mobs.length;ixL=mobs[ixN-1];byId.clear();for(const d of dgs.values())d.live=[];for(const m of mobs){byId.set(m.id,m);if(m.dg)m.dg.live.push(m)}}
  for(const [s,d] of dgs){if(d.mp)mpStep(d);if(near(d.m.ox+1344,d.m.oy+1344,2000))d.last=now;else if(now-d.last>(d.mp&&d.mp.st==='run'?8000:25000)&&!ports.some(p=>p.slot===s&&!p.exit)){if(d.mp?.st==='run'){const w=P.get(d.mp.owner);if(w)w.ws.send(JSON.stringify({k:'mpfail',lv:d.mp.lv}))}dgs.delete(s);for(let i=mobs.length;i--;)if(mobs[i].dg===d){E({k:'gone',id:mobs[i].id});mobs.splice(i,1)}for(let i=ports.length;i--;)if(ports[i].slot===s)ports.splice(i,1);sendPorts()}}
  for(let i=mobs.length;i--;){const m=mobs[i],t=m.t;
-  if(m.dead){if(m.own||m.dg||t.boss>1||t.duck){mobs.splice(i,1);continue}if(now>m.dead)spawn(m);continue}
+  if(m.dead){if(m.own||m.dg||t.boss===2||t.boss===3||t.duck){mobs.splice(i,1);continue}if(now>m.dead)spawn(m);continue}
   if(m.end&&now>m.end){mobs.splice(i,1);E({k:'gone',id:m.id});E({k:'msg',s:'The Golden Duck got away with everything'});continue}
   if(m.dg?.mp&&m.dg.mp.st!=='run'&&m.dg.mp.st!=='done')continue;
-  if((m.z=(m.z||0)-1)>0)continue;if(!m.on&&!m.end&&!near(m.x,m.y,1500)){m.z=6;if(m.hp<m.mh)m.hp=Math.min(m.mh,m.hp+m.mh*.1);continue}
-  let g=null,gd=1e9;const ag=t.boss?560:t.duck?500:m.on?760:270;for(const p of P.values()){if(!p.n||p.d||inTown(p)||inPit(p))continue;const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<gd&&d<ag&&los(m.dg,p,m)){gd=d;g=p}}
+  if((m.z=(m.z||0)-1)>0)continue;if(!m.on&&!m.end&&!near(m.x,m.y,1500)){m.z=9+(m.id%3);if(m.hp<m.mh)m.hp=Math.min(m.mh,m.hp+m.mh*.1);continue}
+  if(m.dr&&!m.on)dreadScale(m);
+  let g=null,gd=1e9;const ag=t.boss?560:t.duck?500:m.on?760:m.dr?400:270;for(const p of P.values()){if(!p.n||p.d||inTown(p)||inPit(p))continue;const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<gd&&d<ag&&los(m.dg,p,m)){gd=d;g=p}}
   const hd=Math.hypot(m.x-m.hx,m.y-m.hy);if(!t.duck&&hd>(t.boss?750:900))g=null;
   if(m.own&&(byId.get(m.own)?.dead??true)){mobs.splice(i,1);E({k:'gone',id:m.id});continue}
   if(m.dash&&now>=m.dash.at){const d=Math.hypot(m.dash.x-m.x,m.dash.y-m.y),s=Math.min(d,190);if(d<12)m.dash=null;else{m.x+=(m.dash.x-m.x)/d*s;m.y+=(m.dash.y-m.y)/d*s}continue}
@@ -83,7 +88,7 @@ function step(){now=Date.now();const dt=.1;
   // keep monsters from standing inside each other
   if(!t.boss)for(let j=m.dg?0:Math.max(0,i-8),A=m.dg?m.dg.live:mobs,J=m.dg?A.length:Math.min(A.length,i+9);j<J;j++){const o=A[j];if(o===m||o.dead||o.dg!==m.dg)continue;let dx=m.x-o.x,dy=m.y-o.y,q=Math.hypot(dx,dy);const gap=o.t.boss?85:52;if(q>=gap)continue;if(q<1){const b=(m.id*2.4)%6.28;dx=Math.cos(b);dy=Math.sin(b);q=1}const f=Math.min(9,(gap-q)*.5),nx=m.x+dx/q*f,ny=m.y+dy/q*f;if(canGo(m,nx,ny)){m.x=nx;m.y=ny}}}
  // send what changed, and everything every two seconds
- full=(full+1)%20;const awake=[];for(const m of mobs){if(m.dead||m.z>0)continue;m.arr=[m.id,m.ti,Math.round(m.x),Math.round(m.y),Math.ceil(m.hp),Math.round(m.mh),m.el|(now<m.stun?2:0)|(now<m.slow?4:0)|(has(m,'rage')&&!m.t.boss&&m.hp<m.mh/3?8:0),m.l,m.af];m.str=m.arr.join();awake.push(m)}
+ full=(full+1)%20;const awake=[];for(const m of mobs){if(m.dead||m.z>0)continue;m.arr=[m.id,m.ti,Math.round(m.x),Math.round(m.y),Math.ceil(m.hp),Math.round(m.mh),m.el|(now<m.stun?2:0)|(now<m.slow?4:0)|(has(m,'rage')&&!m.t.boss&&m.hp<m.mh/3?8:0)|(m.dr?16:0),m.l,m.af];m.str=m.arr.join();awake.push(m)}
  const ps=[];for(const p of P.values())if(p.n)ps.push([p.id,p.s]);
  for(const p of P.values()){if(p.ws.readyState!==1||p.ws.bufferedAmount>200000)continue;const all=full===0||!p.sent;if(all)p.sent=new Map();const ms=[];for(const m of awake){if(Math.abs(m.x-p.x)>1500||Math.abs(m.y-p.y)>1300)continue;if(p.sent.get(m.id)!==m.str){p.sent.set(m.id,m.str);ms.push(m.arr)}}
   p.ws.send(JSON.stringify({k:'w',f:all?1:0,m:ms,p:ps,e:ev.filter(e=>(e.k!=='t'&&e.k!=='s')||(Math.abs(e.x-p.x)<1700&&Math.abs(e.y-p.y)<1500))}))}ev=[];
@@ -112,13 +117,13 @@ const castMsg=o=>cast(o);
 const sendPorts=()=>cast({k:'pt',l:ports});
 let full=0;const cast=(o,not)=>{const s=JSON.stringify(o);for(const p of P.values())if(p.id!==not&&p.ws.readyState===1&&p.ws.bufferedAmount<200000)p.ws.send(s)};
 const state=()=>({k:'st',tier,seals});
-function hit(p,h){if(!Array.isArray(h))return;const m=byId.get(h[0]);if(!m||m.dead||(m.dg?.mp&&m.dg.mp.st!=='run'&&m.dg.mp.st!=='done')||Math.hypot(m.x-p.x,m.y-p.y)>1100)return;const d=cl(num(h[1]),0,1e7);if(m.dg?.mp?.st==='run'){const w=m.dg.mp.dmg,e=w.get(p.id)||{n:p.n,c:p.s.c,t:0,b:0},x=Math.min(d,Math.max(0,m.hp));e.t+=x;if(m.t.boss)e.b+=x;w.set(p.id,e)}m.hp-=d;m.by[p.id]=(m.by[p.id]||0)+d;if(!m.t.boss)m.on=1;
+function hit(p,h){if(!Array.isArray(h))return;const m=byId.get(h[0]);if(!m||m.dead||(m.dg?.mp&&m.dg.mp.st!=='run'&&m.dg.mp.st!=='done')||Math.hypot(m.x-p.x,m.y-p.y)>1100)return;const d=cl(num(h[1]),0,1e15);if(m.dg?.mp?.st==='run'){const w=m.dg.mp.dmg,e=w.get(p.id)||{n:p.n,c:p.s.c,t:0,b:0},x=Math.min(d,Math.max(0,m.hp));e.t+=x;if(m.t.boss)e.b+=x;w.set(p.id,e)}m.hp-=d;m.by[p.id]=(m.by[p.id]||0)+d;if(!m.t.boss)m.on=1;
  if(h[2])m.stun=Math.max(m.stun,now+cl(num(h[2]),0,3000));if(h[3])m.slow=Math.max(m.slow,now+cl(num(h[3]),0,6000));
  if(h[4]&&!m.t.boss){const a=Math.atan2(m.y-p.y,m.x-p.x),k=cl(num(h[4]),0,120);const nx=m.x+Math.cos(a)*k,ny=m.y+Math.sin(a)*k;if(m.dg){if(canGo(m,nx,ny)){m.x=nx;m.y=ny}}else{m.x=cl(nx,40,W-40);m.y=cl(ny,40,H-40)}}
  if(m.hp>0)return;const mq=m.dg?.mp;if(mq&&mq.st==='run'){mq.dirty=1;if(m.t.boss)mq.boss=1;else if(!m.own){mq.k++;if(mq.aff.includes('boom'))tele(m,r0({s:'c',x:m.x,y:m.y,r:88}),1100,.9);if(mq.aff.includes('therapy'))for(const o of mobs)if(o.dg===m.dg&&!o.dead&&o!==m&&!o.t.boss&&Math.hypot(o.x-m.x,o.y-m.y)<320)o.hp=Math.min(o.mh,o.hp+o.mh*.2)}}
- if(!m.dg&&(m.t.boss===1||R()<(m.el?.4:.05)))openPort(m.x+50,m.y+30,m.l);if(m.t.boss===3){const e=ports.find(p=>p.exit&&p.slot===m.dg.m.slot);if(e){ports.push({...e,id:nid++,x:Math.round(m.x),y:Math.round(m.y+40)});sendPorts()}}m.dead=now+(m.t.boss?120000:14000+R()*6000);
- const luck=m.t.boss===2?1:m.t.boss?.35:m.t.duck?.5:m.el?.04:.003;if(R()<luck){const b={id:nid++,x:Math.round(m.x),y:Math.round(m.y),l:m.l+2,end:now+60000};bags.push(b);cast({k:'bag',...b});castMsg({k:'msg',s:'A mythic drop has landed! First one there gets it.',big:1})}
- const e={k:'k',id:m.id,ti:m.ti,x:Math.round(m.x),y:Math.round(m.y),el:m.el,l:m.l,by:Object.keys(m.by).map(Number)};
+ if(!m.dg&&(m.t.boss===1||R()<(m.el?.4:.05)))openPort(m.x+50,m.y+30,m.l);if(m.t.boss===3){const e=ports.find(p=>p.exit&&p.slot===m.dg.m.slot);if(e){ports.push({...e,id:nid++,x:Math.round(m.x),y:Math.round(m.y+40)});sendPorts()}}m.dead=now+(m.t.boss===4?240000:m.t.boss?120000:14000+R()*6000);
+ const luck=m.t.boss===2?1:m.t.boss===4?.6:m.t.boss?.35:m.t.duck?.5:m.el?.04:.003;if(R()<luck){const b={id:nid++,x:Math.round(m.x),y:Math.round(m.y),l:m.l+2,end:now+60000};bags.push(b);cast({k:'bag',...b});castMsg({k:'msg',s:'A mythic drop has landed! First one there gets it.',big:1})}
+ const e={k:'k',id:m.id,ti:m.ti,x:Math.round(m.x),y:Math.round(m.y),el:m.el,l:m.l,dk:m.dr?m.dk||5:0,by:Object.keys(m.by).map(Number)};
  if(m.t.boss){const tot=Object.values(m.by).reduce((a,b)=>a+b,0)||1;e.top=Object.entries(m.by).map(([i,d])=>[P.get(+i)?.n||'Someone',Math.round(d/tot*100)]).sort((a,b)=>b[1]-a[1]).slice(0,6)}
  E(e);
  if(m.t.boss===1&&!seals.includes(m.ti)){seals.push(m.ti);cast(state());E({k:'msg',s:seals.length===4?'All four seals broken. The Whispering Gate is open!':'Seal broken: '+seals.length+' of 4',big:1})}
@@ -126,8 +131,8 @@ function hit(p,h){if(!Array.isArray(h))return;const m=byId.get(h[0]);if(!m||m.de
 wss.on('connection',ws=>{if(P.size>=30)return ws.close(1013,'full');const p={id:nid++,ws,t:Date.now(),x:TX,y:TY,n:'',s:{},bud:0,bt:0};P.set(p.id,p);
  ws.on('error',()=>{});ws.on('close',()=>{P.delete(p.id);if(p.n)cast({k:'say',id:0,s:p.n+' left'})});
  ws.on('message',b=>{const T=Date.now();if(T-p.bt>1000){p.bt=T;p.bud=0}if(++p.bud>90)return;let o;try{o=JSON.parse(b)}catch{return}if(!o||typeof o!=='object')return;p.t=T;
-  if(o.k==='hi'){if(o.v>=3&&o.v<6)return ws.send(JSON.stringify({k:'hi',v:6,id:0,tier,seals}));if(o.v!==6){ws.send(JSON.stringify({k:'msg',s:'New version! Refresh the page to play.',big:1}));return setTimeout(()=>ws.close(),500)}if(fresh){fresh=false;tier=cl(Math.floor(num(o.tier)),0,60);seals=Array.isArray(o.seals)?[...new Set(o.seals)].filter(i=>MT[i]?.boss===1).slice(0,4):[];for(const m of mobs)spawn(m)}ws.send(JSON.stringify({k:'hi',v:6,id:p.id,tier,seals}));ws.send(JSON.stringify({k:'pt',l:ports}));ws.send(JSON.stringify({k:'gr',l:graves}));if(o.best)addRun(o.best);ws.send(JSON.stringify({k:'bd',l:board}));for(const b of bags)ws.send(JSON.stringify({k:'bag',...b}));p.sent=null;return}
-  if(o.k==='s'&&o.s&&typeof o.s==='object'){const s=o.s,nw=!p.n;p.x=cl(num(s.x),0,G.DOFF+60000);p.y=cl(num(s.y),0,H);p.n=String(s.n||'').slice(0,16);p.d=s.d?1:0;p.l=cl(num(s.l,1),1,999);p.s={n:p.n,c:String(s.c).slice(0,8),x:p.x,y:p.y,f:s.f<0?-1:1,h:cl(num(s.h),0,100),l:p.l,a:num(s.a),tx:num(s.tx),ty:num(s.ty),d:p.d,b:num(s.b),r:s.r?1:0,w:num(s.w),g:s.g?1:0,go:s.go?1:0,pv:s.pv?1:0,k:Array.isArray(s.k)&&s.k.length===8?s.k.map(v=>cl(Math.floor(num(v)),0,15)):undefined,hc:s.hc?1:0};if(nw&&p.n){cast({k:'say',id:0,s:p.n+' joined'});console.log('join',P.size)}return}
+  if(o.k==='hi'){if(o.v>=3&&o.v<7)return ws.send(JSON.stringify({k:'hi',v:7,id:0,tier,seals}));if(o.v!==7){ws.send(JSON.stringify({k:'msg',s:'New version! Refresh the page to play.',big:1}));return setTimeout(()=>ws.close(),500)}if(fresh){fresh=false;tier=cl(Math.floor(num(o.tier)),0,60);seals=Array.isArray(o.seals)?[...new Set(o.seals)].filter(i=>MT[i]?.boss===1).slice(0,4):[];for(const m of mobs)spawn(m)}ws.send(JSON.stringify({k:'hi',v:7,id:p.id,tier,seals}));ws.send(JSON.stringify({k:'pt',l:ports}));ws.send(JSON.stringify({k:'gr',l:graves}));if(o.best)addRun(o.best);ws.send(JSON.stringify({k:'bd',l:board}));for(const b of bags)ws.send(JSON.stringify({k:'bag',...b}));p.sent=null;return}
+  if(o.k==='s'&&o.s&&typeof o.s==='object'){const s=o.s,nw=!p.n;p.x=cl(num(s.x),0,G.DOFF+60000);p.y=cl(num(s.y),0,H);p.n=String(s.n||'').slice(0,16);p.d=s.d?1:0;p.l=cl(num(s.l,1),1,999);p.s={n:p.n,c:String(s.c).slice(0,8),x:p.x,y:p.y,f:s.f<0?-1:1,h:cl(num(s.h),0,100),l:p.l,a:num(s.a),tx:num(s.tx),ty:num(s.ty),d:p.d,b:num(s.b),r:s.r?1:0,w:num(s.w),g:s.g?1:0,go:s.go?1:0,pv:s.pv?1:0,mk:cl(Math.floor(num(s.mk)),0,200),lg:cl(Math.floor(num(s.lg)),0,12),k:Array.isArray(s.k)&&s.k.length===8?s.k.map(v=>cl(Math.floor(num(v)),0,15)):undefined,hc:s.hc?1:0};if(nw&&p.n){cast({k:'say',id:0,s:p.n+' joined'});console.log('join',P.size)}return}
   if(o.k==='h'&&Array.isArray(o.h)){now=T;for(const h of o.h.slice(0,40))hit(p,h);return}
   if(o.k==='c'){cast({k:'say',id:p.id,n:p.n,s:String(o.s).slice(0,140)},p.id);return}
   if(o.k==='v'){const q=P.get(num(o.to));if(!q||q===p||!q.n||q.d||p.d||p.x>G.DOFF-1000||q.x>G.DOFF-1000||inTown(p)||inTown(q)||Math.hypot(p.x-q.x,p.y-q.y)>900||!((p.s.pv&&q.s.pv)||(inPit(p)&&inPit(q))))return;q.lh=p.id;q.lt=T;q.ws.send(JSON.stringify({k:'v',id:p.id,n:p.n,m:cl(num(o.m),0,14),l:p.l,g:cl(num(o.g,1),.75,1.4),sl:cl(num(o.sl),0,1500)}));return}

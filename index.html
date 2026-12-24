@@ -10,7 +10,7 @@ button,input{font:inherit;color:inherit}button{min-height:40px;border:0;border-r
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}[hidden]{display:none!important}
 input:not([type=checkbox]){width:100%;min-height:42px;border:2px solid #7a4a88;border-radius:9px;background:#1d0d23;padding:7px 12px;user-select:text}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}.pn{position:fixed;background:#2b1533e6;border-radius:12px;padding:9px 12px}
-.bar{height:18px;background:#160a1b;border-radius:5px;position:relative;overflow:hidden;font-size:13px;line-height:18px;text-align:center;font-weight:700;margin-top:4px}.bar i{position:absolute;inset:0 auto 0 0;background:#d0374f}.bar span{position:relative;text-shadow:0 1px 2px #000}.bar.s i{background:#8fd6ff}.bar.x{height:7px}.bar.x i{background:#9a78f0}
+.bar{height:18px;background:#160a1b;border-radius:5px;position:relative;overflow:hidden;font-size:13px;line-height:18px;text-align:center;font-weight:700;margin-top:4px}.bar i{position:absolute;inset:0 auto 0 0;background:#d0374f}.bar span{position:relative;text-shadow:0 1px 2px #000}.bar.s i{background:#8fd6ff}.bar.x{height:7px}.bar.x i{background:#9a78f0}.bar.ap i{background:#ffb52e}.lg{color:#ffb98a;font-weight:700;margin-top:4px}.en{display:flex;gap:6px;align-items:center;background:#1d0d23;border:2px solid #6b4478;border-radius:9px;padding:6px 10px;margin-bottom:6px;font-size:15px}.en span{flex:1}.en button{min-height:32px;padding:2px 12px}
 #me{left:10px;top:10px;width:230px}#me b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#money{font-size:14px;display:flex;justify-content:space-between}
 #party{position:fixed;left:10px;top:132px;width:170px;display:grid;gap:4px;font-size:14px}#party div{background:#2b1533b0;border-radius:7px;padding:3px 8px}
 #tr{right:10px;top:10px;padding:6px;width:196px}#mm{width:184px;height:140px;display:block;border-radius:8px;cursor:pointer}#mn{display:flex;gap:4px;margin-top:5px}#mn button{flex:1;padding:2px 0;min-height:32px;font-size:14px}#on{font-size:13px;text-align:center;margin-top:3px}
@@ -30,7 +30,7 @@ input:not([type=checkbox]){width:100%;min-height:42px;border:2px solid #7a4a88;b
 </style></head><body>
 <canvas id="c" aria-label="Game world"></canvas>
 <div id="hud" hidden>
-<div id="me" class="pn"><b id="nm"></b><div class="bar"><i id="hpb"></i><span id="hpt"></span></div><div class="bar x"><i id="xpb"></i></div><div id="money"><span id="gd"></span><span id="pt"></span></div></div>
+<div id="me" class="pn"><b id="nm"></b><div class="bar"><i id="hpb"></i><span id="hpt"></span></div><div class="bar x"><i id="xpb"></i></div><div class="bar x ap" title="Artifact power"><i id="apb"></i></div><div id="money"><span id="gd"></span><span id="pt"></span></div></div>
 <div id="party"></div><div id="boss" hidden><div id="bn"></div><div class="bar"><i id="bb"></i><span id="bt"></span></div></div>
 <div id="tr" class="pn"><canvas id="mm" width="368" height="280" title="Open map (M)"></canvas><div id="mn"><button class="alt" data-o="bag">Bag</button><button class="alt" data-o="tree">Skills</button><button class="alt" data-o="map">Map</button><button class="alt" data-o="help">?</button></div><div id="on">Connecting</div></div>
 <div id="mp" class="pn" hidden></div><div id="q" class="pn"></div>

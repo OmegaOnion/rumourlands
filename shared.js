@@ -15,7 +15,8 @@ const MT=[
 {n:'Grumblemaw',l:13,z:3,c:'#4a1640',ai:'boss',sp:130,boss:1,s:2.8,x:4250,y:2960,atk:['charge','fan','rain','slam','ring'],add:9},
 {n:'The First Rumour',l:16,z:0,c:'#1d1030',ai:'boss',sp:125,boss:2,s:3.2,x:2400,y:850,atk:['ring','donut','rain','charge','fan','adds','slam'],add:11},
 {n:'Golden Duck',l:1,z:0,c:'#ffd23d',ai:'flee',sp:205,duck:1},
-{n:'Dungeon Keeper',l:3,z:0,c:'#6a5a86',ai:'boss',sp:115,boss:3,s:2.3,atk:['slam','ring','rain'],add:0}];
+{n:'Dungeon Keeper',l:3,z:0,c:'#6a5a86',ai:'boss',sp:115,boss:3,s:2.3,atk:['slam','ring','rain'],add:0},
+{n:'Dread Herald',l:14,z:0,c:'#2a0f2e',ai:'boss',sp:140,boss:4,s:2.9,atk:['fan','charge','donut','rain','ring','slam'],add:11}];
 const PL=[{n:'the Hollow Oak',x:760,y:620},{n:'the Singing Well',x:1560,y:1080},{n:'the Ashes of Elderbough',x:1010,y:1500,ash:1},{n:'the Sunken Chapel',x:780,y:2980},{n:"the Witch's Jetty",x:1600,y:2520},{n:'the Frozen Ship',x:4050,y:620},{n:'the Glass Cairn',x:3280,y:1080},{n:'the Burnt Library',x:3260,y:2500},
 {n:"Thornback's Den",x:430,y:1230,b:12},{n:"Murk's Cauldron",x:430,y:2330,b:13},{n:"Shiver's Throne",x:4370,y:1330,b:14},{n:"Grumblemaw's Pit",x:4250,y:2960,b:15},{n:'the Whispering Gate',x:2400,y:850,b:16}];
 for(const t of MT)if(t.x){t.x*=K;t.y*=K}for(const p of PL){p.x*=K;p.y*=K}
@@ -43,5 +44,8 @@ const MP={beefy:['Beefy','Monsters have 25% more health and hit 15% harder'],bos
 const affixes=(lv,day)=>{const r=rng(day*7331+5);r();const a=r()<.5?'beefy':'bossy',b=['boom','rage','therapy'][Math.floor(r()*3)],c=r()<.5?'geese':'bullets',o=[a];if(lv>=4)o.push(b);if(lv>=7)o.push(c);if(lv>=10)o.push(a==='beefy'?'bossy':'beefy');return o};
 const mpHp=lv=>Math.pow(1.1,lv),mpDmg=lv=>Math.pow(1.07,lv);
 const PIT={x:TX+60,y:TY+980,r:360};
-x.G={PIT,MP,affixes,mpHp,mpDmg,gen,DN,DC,DOFF,W,H,TX,TY,TR,zone,ZONES,MT,PL,hpOf,dmgOf,AFF:['Smug','Litigious','Overdue','Unpaid','Haunted','Extremely Late','Suspicious','Double-Booked']};
+// Dread zones: the emptiest far corner of each quarter. Monsters there match your level and are as strong as a key of that size.
+const DREAD=[['the Rotten Wood',0,5],['the Drowned Dark',2,10],['the Howling White',1,15],["the World's End",3,20]].map(([n,z,k])=>{let b=null;for(let y=1500;y<=H-1500;y+=150)for(let q=1500;q<=W-1500;q+=150){if(zone(q,y)!==z||zone(q-900,y)!==z||zone(q+900,y)!==z)continue;const h=Math.hypot(q-TX,y-TY);if(h<4200)continue;let d=1e9;for(const p of PL)d=Math.min(d,Math.hypot(q-p.x,y-p.y));if(!b||d>b.d)b={x:q,y,d}}return{n,k,x:b.x,y:b.y,r:Math.min(1500,Math.round(b.d-260))}});
+const dreadAt=(q,y)=>DREAD.findIndex(d=>Math.hypot(q-d.x,y-d.y)<d.r);
+x.G={DREAD,dreadAt,PIT,MP,affixes,mpHp,mpDmg,gen,DN,DC,DOFF,W,H,TX,TY,TR,zone,ZONES,MT,PL,hpOf,dmgOf,AFF:['Smug','Litigious','Overdue','Unpaid','Haunted','Extremely Late','Suspicious','Double-Booked']};
 })(typeof module==='object'?module.exports:self);
