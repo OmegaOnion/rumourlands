@@ -35,8 +35,13 @@ function gen(seed,slot){const r=rng(seed),a=new Uint8Array(DN*DN),rooms=[],n=7+M
  const d=(p,q)=>Math.abs(p.cx-q.cx)+Math.abs(p.cy-q.cy);while(left.length){let b=null;for(const p of done)for(const q of left)if(!b||d(p,q)<b[2])b=[p,q,d(p,q)];join(b[0],b[1]);b[1].from=b[0];done.push(b[1]);left.splice(left.indexOf(b[1]),1)}
  for(let i=0;i<2;i++)join(rooms[Math.floor(r()*rooms.length)],rooms[Math.floor(r()*rooms.length)]);
  const s=rooms[0];let far=rooms[1];const dep=q=>q.from?dep(q.from)+d(q,q.from):0;for(const q of rooms)if(dep(q)>dep(far))far=q;const ox=DOFF+slot*6000,oy=200,th=THEME[Math.floor(r()*THEME.length)],P=q=>({x:ox+(q.cx+.5)*DC,y:oy+(q.cy+.5)*DC});
- const at=['slam','ring','rain','fan','donut','charge','adds'].sort(()=>r()-.5).slice(0,4);
+ const at=['slam','ring','rain','fan','donut','charge','adds'];for(let i=at.length;i-->1;){const j=Math.floor(r()*(i+1));[at[i],at[j]]=[at[j],at[i]]}at.length=4;
  return{seed,slot,a,rooms,ox,oy,th,start:P(s),boss:P(far),bossRoom:far,atk:at,name:(r()<.5?'The ':'')+th.n[Math.floor(r()*3)]+' of '+OF[Math.floor(r()*OF.length)],spots:rooms.filter(q=>q!==s&&q!==far).map(q=>({...P(q),w:q.w*DC,h:q.h*DC})),
  ok:(x,y)=>{const i=Math.floor((x-ox)/DC),j=Math.floor((y-oy)/DC);return i>=0&&j>=0&&i<DN&&j<DN&&a[j*DN+i]===1}}}
-x.G={gen,DN,DC,DOFF,W,H,TX,TY,TR,zone,ZONES,MT,PL,hpOf,dmgOf,AFF:['Smug','Litigious','Overdue','Unpaid','Haunted','Extremely Late','Suspicious','Double-Booked']};
+// Mythic Plus affixes. The set changes every day and is the same for everyone.
+const MP={beefy:['Beefy','Monsters have 25% more health and hit 15% harder'],bossy:['Bossy','The boss has 35% more health and hits 15% harder'],boom:['Explosive Farewells','Monsters blow up where they die'],rage:['Rage Quitters','Monsters under a third health hit 50% harder'],therapy:['Group Therapy','Dying monsters heal their friends'],geese:['Falling Geese','Geese are dropped on you. Keep moving'],bullets:['Extra Bullets','Everything that shoots, shoots more']};
+const affixes=(lv,day)=>{const r=rng(day*7331+5);r();const a=r()<.5?'beefy':'bossy',b=['boom','rage','therapy'][Math.floor(r()*3)],c=r()<.5?'geese':'bullets',o=[a];if(lv>=4)o.push(b);if(lv>=7)o.push(c);if(lv>=10)o.push(a==='beefy'?'bossy':'beefy');return o};
+const mpHp=lv=>Math.pow(1.1,lv),mpDmg=lv=>Math.pow(1.07,lv);
+const PIT={x:TX+60,y:TY+980,r:360};
+x.G={PIT,MP,affixes,mpHp,mpDmg,gen,DN,DC,DOFF,W,H,TX,TY,TR,zone,ZONES,MT,PL,hpOf,dmgOf,AFF:['Smug','Litigious','Overdue','Unpaid','Haunted','Extremely Late','Suspicious','Double-Booked']};
 })(typeof module==='object'?module.exports:self);
