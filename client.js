@@ -21,8 +21,9 @@ const BR=[['Fury',[['dmg','Sharp','6% damage',5,.06],['crit','Keen','4% crit cha
 // ---------- saved data ----------
 const HERO=()=>({lv:1,xp:0,sk:{},eq:{w:mkItem(1,0,'w','Rusty Spoon')},bag:[],pot:3,q:null,past:[],x:TX,y:TY+90,hc:false});
 let A={name:'',cls:'knight',g:0,gold:0,renown:0,graves:[],vault:[],chars:{},disc:[],lore:[],tier:0,seals:[],tree:0,claw:0,keys:0,auto:1,ae:1,mute:0};
-try{const s=JSON.parse(localStorage.getItem('rumour2'));if(s)Object.assign(A,s);else{const o=JSON.parse(localStorage.getItem('rumour1')||'null');if(o){A.name=o.name==='Test'?'':o.name||'';A.cls=CL[o.cls]?o.cls:'knight';A.lore=Array.isArray(o.lore)?o.lore:[];const h=HERO();h.lv=cl(num(o.lv,1),1,10);h.eq.w=mkItem(h.lv,2,'w',o.wpn?.n||'Rusty Spoon');h.eq.a=mkItem(h.lv,1,'a');A.chars[A.cls]=h}}}catch{}
-let S=null,F={},on=false,atkv=10,mhp=100,shield=0,shieldT=0;const save=()=>{if(S){S.x=me.x<DOFF-1000?Math.round(me.x):TX;S.y=me.x<DOFF-1000?Math.round(me.y):TY+90}try{localStorage.setItem('rumour2',JSON.stringify(A))}catch{}};
+// Season reset on 24 December: older heroes only carry over in a browser marked to keep them. Old saves are left in place, unused.
+try{const get=k=>JSON.parse(localStorage.getItem(k)||'null'),s=get('rumour3'),keep=localStorage.getItem('rumour_keep')==='1',s2=get('rumour2'),o=get('rumour1');if(s)Object.assign(A,s);else if(!keep){const n=s2?.name||o?.name||'';A.name=n==='Test'?'':n}else if(s2)Object.assign(A,s2);else{if(o){A.name=o.name==='Test'?'':o.name||'';A.cls=CL[o.cls]?o.cls:'knight';A.lore=Array.isArray(o.lore)?o.lore:[];const h=HERO();h.lv=cl(num(o.lv,1),1,10);h.eq.w=mkItem(h.lv,2,'w',o.wpn?.n||'Rusty Spoon');h.eq.a=mkItem(h.lv,1,'a');A.chars[A.cls]=h}}}catch{}
+let S=null,F={},on=false,atkv=10,mhp=100,shield=0,shieldT=0;const save=()=>{if(S){S.x=me.x<DOFF-1000?Math.round(me.x):TX;S.y=me.x<DOFF-1000?Math.round(me.y):TY+90}try{localStorage.setItem('rumour3',JSON.stringify(A))}catch{}};
 const me={x:TX,y:TY+90,f:1,hp:100,d:0,a:0,tx:0,ty:0,sw:-999,rollT:0,rx:0,ry:0,goose:0};const need=()=>Math.round(50+35*S.lv+6*S.lv*S.lv);
 const spent=()=>Object.values(S.sk).reduce((a,b)=>a+b,0),pts=()=>S.lv-spent();
 function calc(){F={};const add=(k,v)=>F[k]=(F[k]||0)+v;for(const [,ns] of BR)for(const n of ns)if(S.sk[n[0]])add(n[0]==='cdr'?'cdr':n[0],S.sk[n[0]]*n[4]);let wp=0,ar=0;for(const s in S.eq){const i=S.eq[s];if(!i)continue;const p=i.p*(1+.06*i.u);if(s==='w')wp=p;else ar+=p;for(const k in i.m)add(k,i.m[k])}
@@ -39,9 +40,9 @@ const float=(x,y,s,c='#fff',z=19)=>{if(fx.length<90)fx.push({x:x+R()*22-11,y,s,c
 const ring=(x,y,r,c)=>rings.push({x,y,r,c,t:T()});
 function log(a,b,c='#ffc83d'){const d=document.createElement('div'),s=document.createElement('b');s.textContent=a+(b?': ':'');s.style.color=c;d.append(s,b||'');$('log').append(d);while($('log').children.length>70)$('log').firstChild.remove();$('log').scrollTop=1e6}
 let tt;function toast(s,c='#fff3d6',ms=2800){$('toast').textContent=s;$('toast').style.color=c;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',ms)}
-function connect(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.onopen=()=>send({k:'hi',tier:A.tier,seals:A.seals});ws.onmessage=e=>recv(JSON.parse(e.data));ws.onclose=()=>{live=false;mobs.clear();others.clear();$('on').textContent='Reconnecting';setTimeout(connect,1500)};ws.onerror=()=>ws.close()}connect();
+function connect(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);ws.onopen=()=>send({k:'hi',v:3,tier:A.tier,seals:A.seals});ws.onmessage=e=>recv(JSON.parse(e.data));ws.onclose=()=>{live=false;mobs.clear();others.clear();$('on').textContent='Reconnecting';setTimeout(connect,1500)};ws.onerror=()=>ws.close()}connect();
 function recv(o){const n=T();switch(o.k){
-case'hi':myId=o.id;live=true;case'st':tier=o.tier;seals=o.seals;A.tier=tier;A.seals=seals;save();if(S)drawQ();break;
+case'hi':if(o.v!==3){save();location.reload();break}myId=o.id;live=true;case'st':tier=o.tier;seals=o.seals;A.tier=tier;A.seals=seals;save();if(S)drawQ();break;
 case'pt':ports=o.l;break;case'gr':graves=o.l;break;case'bag':bags.push(o);jingle([523,659,784,1047],.12);break;case'bagx':bags=bags.filter(b=>b.id!==o.id);break;
 case'got':if(on){const i=mkItem(o.l,5);give(i);toast(i.n,'#fff');jingle([523,659,784,1047,1319],.1,.07);burst(me.x,me.y-40,RB,50,340)}break;
 case'msg':if(!on)break;log(o.s);if(o.big)toast(o.s,'#ffc83d',3600);break;
