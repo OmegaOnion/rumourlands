@@ -1,13 +1,13 @@
 // Rumourlands accounts. The server decides levels, gold and items, and signs them. A browser only stores the signed copy, so editing it breaks the signature.
 const crypto=require('crypto'),{G}=require('./shared.js'),{quests}=require('./content.js');
-const {SL,ST,NM,PRE,SUF,LEG,MYTH,LG,LK,RM,PL,pick}=G,R=Math.random,CLS=['knight','mage','cleric','edge','gay'];
+const {SL,ST,NM,PRE,SUF,LEG,MYTH,LG,LK,RM,PL,pick}=G,R=Math.random,CLS=['knight','mage','cleric','edge','gay','plague','ranger'];
 const KEY=process.env.SAVE_KEY||crypto.createHash('sha256').update('rumour'+(process.env.RENDER_SERVICE_ID||'local')).digest('hex');
 const mac=s=>crypto.createHmac('sha256',KEY).update(s).digest('base64url').slice(0,24),sec=()=>Math.floor(Date.now()/1000);
 const str=i=>JSON.stringify([i.s,i.r,i.l,i.n,i.p,i.m,i.fx||'',i.u,i.c,i.t]);
 const sign=(i,c)=>{i.c=c;i.t=sec();i.g=mac(str(i));return i},resign=i=>{i.g=mac(str(i));return i};
 const same=(a,b)=>typeof a==='string'&&a.length===b.length&&crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const sold=new Set(),spoon=i=>i.n==='Rusty Spoon'&&i.s==='w'&&i.r===0&&i.l===1&&i.p===8&&!i.u&&!i.fx&&!Object.keys(i.m||{}).length;
-function okItem(i,a){try{if(!i||typeof i!=='object')return false;if(!i.g&&spoon(i))return true;if(!same(i.g,mac(str(i)))||sold.has(i.g))return false;return !(i.t<=(i.c==='v'?a.pv||0:a.ch[i.c]?.pt||0))}catch{return false}}
+function okItem(i,a){try{if(!i||typeof i!=='object')return false;if(!i.g&&spoon(i))return true;if(!same(i.g,mac(str(i)))||sold.has(i.g)||a.dead?.includes(i.g))return false;return !(i.t<=(i.c==='v'?a.pv||0:a.ch[i.c]?.pt||0))}catch{return false}}
 const fresh=()=>({id:crypto.randomBytes(6).toString('hex'),gold:0,ren:0,mk:2,pity:0,best:null,d:[],cw:0,legs:[],tier:0,seals:[],pv:0,ch:{}});
 const pack=a=>{const j=JSON.stringify(a);return j+'~'+mac('acc'+j)};
 function unpack(t){try{const k=t.lastIndexOf('~'),j=t.slice(0,k);return k>0&&same(t.slice(k+1),mac('acc'+j))?JSON.parse(j):null}catch{return null}}
