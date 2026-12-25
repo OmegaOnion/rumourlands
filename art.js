@@ -65,7 +65,7 @@ function doll(o){const {C,A,O,cw}=gear(o),trim=o.aset?C.setTrim||RMP.gold:RMP['r
  const ps=o.pose||'idle',f=o.f||0,L=[];let bob=0,ap='rest',ang=0,lean=0;if(ps==='idle')bob=f%2?1:0;if(ps==='walk')bob=f%2?-1:0;
  const M=C.swing||'swing';if(ps==='hit'){if(M==='swing'){ap=['up','fwd','fwd','rest'][f];ang=[-35,70,115,35][f];lean=[-1,1,1,0][f]}else if(M==='staff'){ap=['up','up','fwd','rest'][f];ang=[-12,0,38,0][f];lean=[-1,0,1,0][f]}else if(M==='bow'){ap='fwd';ang=0;lean=[0,-1,0,0][f]}else{ap=['rest','up','fwd','fwd'][f];ang=[0,-20,25,0][f];lean=[0,-1,1,0][f]}}
  const add=(p,dx=0,dy=0,P=pal,k='')=>{if(!p)return;const[y,x,t]=p;L.push([Pic([o.c,k,t.slice(0,60),t.length,JSON.stringify(P).length,Object.values(P).join('')].join('|'),()=>px(t,P)),x+dx,y+dy])};
- const up=bob,hat=O.hat===undefined?null:C.hats?.[O.hat],hd=C.head[o.g?1:0];
+ const up=bob,hat=O.hat===undefined||o.cr?null:C.hats?.[O.hat],hd=C.head[o.g?1:0];
  if(O.back)add(O.back,lean,up+(ps==='walk'?0:0));
  if(C.robe||O.robe){}else add(LEG[ps==='walk'?(f%2?'b':'a'):'idle']);
  // the weapon goes behind the body for bows held out, otherwise in the hand
@@ -75,10 +75,11 @@ function doll(o){const {C,A,O,cw}=gear(o),trim=o.aset?C.setTrim||RMP.gold:RMP['r
  const body=O.t;if(C.robe||O.robe){const y=O.y??17,r=rows(body);if(ps==='walk'||ps==='hit'){const cut=26-y,s=ps==='walk'?[1,0,-1,0][f]:0;add([y,O.xo||0,r.slice(0,cut).join('\n')],lean,up);r.slice(cut).forEach((l,j)=>add([26+j,O.xo||0,l],Math.round(s*(j+1)/4)+(j<2?0:0),j<1&&up<0?-0:0,pal,'h'+j));if(up<0)add([25,O.xo||0,r[cut-1]||''],lean,0,pal,'j')}else{const cut=26-y;add([y,O.xo||0,r.slice(cut).join('\n')],0,cut);add([y,O.xo||0,r.slice(0,cut).join('\n')],0,up)}}else add([O.y??17,O.xo||0,body],lean,up);
  if(M==='bow')wpn();
  const hb=up,hl=lean;if(C.over){wpn();add(ARM[ap],lean,up,armP,'arm')}if(!(hat&&hat[3]===2))add(hd,hl,hb,O.hp?{...pal,...O.hp}:pal,'hd');if(O.mask)add(O.mask,hl,hb);if(hat&&!(hat[3]===1&&o.g))add(hat,hl,hb);
+ if(o.cr){const top=rows(hd[2]),r=top[0],l=r.search(/[^.]/),e=r.replace(/\.+$/,'').length,X=hd[1]+Math.round((l+e)/2)-12,F=CFIRE[o.cr];add([hd[0]-7-(o.cf?1:0),X,rows(CROWN).slice(0,o.cf?5:4).join('\n')],hl,hb,mkPal({b:RMP.brown,x:{o:F[0],O:F[1]}}),'cr');add([hd[0]-3,X,rows(CROWN).slice(4).join('\n')],hl,hb,mkPal({b:RMP.brown,x:{o:F[0],O:F[1]}}),'cr2')}
  if(!C.over){if(M!=='bow')wpn();add(ARM[ap],lean,up,armP,'arm')}if(O.front)add(O.front,lean,up);
  return L}
 // one finished picture of the whole hero, 72 by 64, feet at 31,58
-function heroPic(o){const k='H'+JSON.stringify([o.c,o.g?1:0,o.w,o.wr,o.a,o.ar,o.b,o.br,!!o.aset,!!o.bset,!!o.wset,!!o.uber,o.pose||'idle',o.f||0]);return Pic(k,()=>{const c=document.createElement('canvas');c.width=72;c.height=64;const x=c.getContext('2d');for(const[i,a,b]of doll(o))x.drawImage(i,a+20,b+27);return c})}
+function heroPic(o){const k='H'+JSON.stringify([o.c,o.g?1:0,o.w,o.wr,o.a,o.ar,o.b,o.br,!!o.aset,!!o.bset,!!o.wset,!!o.uber,o.pose||'idle',o.f||0,o.cr||0,o.cf||0]);return Pic(k,()=>{const c=document.createElement('canvas');c.width=72;c.height=64;const x=c.getContext('2d');for(const[i,a,b]of doll(o))x.drawImage(i,a+20,b+27);return c})}
 
 // ===== No Arms Warrior =====
 CLS.knight={skin:'a',hair:['#6e2a20','#b0502a','#dc7a3c'],boots:['iron','brown','red','steel','black','gold','cream','red'],setTrim:['#8a2410','#e2491c','#ff8a2b','#ffe26b'],
@@ -4465,6 +4466,61 @@ k6777k23344 4333k6777k
 ...k112kk2233kk3k
 ...k11122kkk2333k
 ...kkkkkkkkkkkkkk`],
+'The Accountant':['black','cream','gold',`
+..........kkkkkkk
+........kkhhhiihhkk
+.......khhhiiiiihhhk
+......kvvvvvvvvvvvvvk
+.....kvVVVVVVVVVVVVvvk
+.....kkkkkkkkkkkkkkkkkk
+.......kSssssssssnk........k
+.......kkkkkkskkkkkk......k0k
+.......k?!!kskk?!!ksk....k07k
+.......k!!OkkSk!!Oksnk...k07k
+.......kkkkkssSkkkkssk..k077k
+........kSsssSSsssssk...k07k
+........kShhhkkkhhhsk..k077k
+.........kSssrrrsssk...k07k
+..........kkSsssskk....k0k
+......kkkkwwkrrkwwkkkkk7k
+.....k2333kwwrrwwk334kk6k
+....k22333kkwrrwkk3344ksskk
+....k2233313krrk313344ksSsk
+...k12233133krRk331334kkkk
+...k1223k313krrk3133kkk
+...k122k3313krRk33133k
+..k1122k3133krrk31333k
+..k112kkkkkkkkkkkkkkkkkkk
+..k11k5rr7777777777777770k
+..kSsk5rr7kkkkkkkk7kkkk70k
+..kSSk5rr7777777777777770k
+...kkk5rr7kkkkk7kkRRkkk70k
+.....k5rr7777777777777770k
+.....k566666666666666666 6k
+.....kkkkkkkkkkkkkkkkkkkkk
+......k1222k....k2333k
+......k1122k....k2233k
+......k1122k....k1223k
+.....koo12ok....ko22ook
+.....kOoooOk...kOoOooOk
+......kkkkk.....kkkkkk`,{x:{h:'#463d66',i:'#6f639a',S:'#a8705a',s:'#e8bfa0',n:'#ffdcc0',v:'#2f7a4a',V:'#7fe08a',o:'#ff8a2b',O:'#ffdf6b'}}],
+'Junior Clerk':['black','cream','red',`
+...kkkkkkkkk
+..k000000007k
+.k00777777070k
+..k0kk777kk007k
+.k077kk0kk7070k
+..k0kwrkkrwk07k
+.k00kwwkkwwk70k
+..k07kk00kk007k
+.k007kkkkkk070k
+..k07kwkwkk07k
+.k0077kkkk7070k
+..k000000007k
+...kkkkkkkkk
+....k2k..k2k
+....k22k.k22k
+.....kk...kk`,{x:{7:'#c4b49a'}}],
 'The Landlord':['brown','red','gold',`
 ......kkkkkkkk
 .....kbbbBBBBk
