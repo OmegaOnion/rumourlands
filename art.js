@@ -7,7 +7,7 @@ const RMP={steel:['#434f70','#6d7c9e','#a9b7d0','#eef3fb'],iron:['#2f3246','#505
  r0:['#5f5a70','#8f8a9e','#c4c0cc','#f0eef4'],r1:['#1f5a34','#2f9a4a','#6bdc6a','#c4ffb0'],r2:['#1f4590','#3a7ae0','#7ab8ff','#d0ecff'],r3:['#5a2290','#9a48dc','#cc8cff','#f0d4ff'],r4:['#98420f','#e27a1c','#ffb443','#ffeaa0'],r5:['#8c86b8','#d0ccf0','#ffffff','#ffffff']};
 const SKN={a:['#c4775a','#f3bb92','#ffd9b4'],b:['#a8604a','#d9966a','#f0b88c'],c:['#5f3428','#96593c','#b87a52'],d:['#b0a0b8','#ecdce0','#ffffff'],e:['#3f2424','#6b4030','#8f5a40']};
 // letters every drawing shares: 1234 main cloth, 567 second cloth (0 its light), 89! trim, xyz boots, sSn skin
-const mkPal=o=>{const p={k:INKP,w:'#ffffff',W:'#c8cbe4',e:'#241536',r:'#e2493c',R:'#9c2438'};const add=(l,r)=>r&&[...l].forEach((c,i)=>p[c]=r[i]);add('1234',o.a);add('5670',o.b);add('89!?',o.t);add('xyz',o.f);add('Ssn',o.s);add('HhiI',o.h);Object.assign(p,o.x);return p};
+const mkPal=o=>{const p={k:INKP,w:'#ffffff',W:'#c8cbe4',e:'#241536',p:'#e87f70',r:'#e2493c',R:'#9c2438'};const add=(l,r)=>r&&[...l].forEach((c,i)=>p[c]=r[i]);add('1234',o.a);add('5670',o.b);add('89!?',o.t);add('xyz',o.f);add('Ssn',o.s);add('HhiI',o.h);Object.assign(p,o.x);return p};
 const rows=t=>t.replace(/^\n/,'').replace(/\n$/,'').replace(/(\S) (?=\S)/g,'$1$1').split('\n');
 function px(t,pal){const r=rows(t),w=Math.max(...r.map(l=>l.length)),c=document.createElement('canvas');c.width=w;c.height=r.length;const x=c.getContext('2d'),im=x.createImageData(w,r.length);r.forEach((l,j)=>{for(let i=0;i<l.length;i++){const q=pal[l[i]];if(!q)continue;const o=(j*w+i)*4;im.data[o]=parseInt(q.slice(1,3),16);im.data[o+1]=parseInt(q.slice(3,5),16);im.data[o+2]=parseInt(q.slice(5,7),16);im.data[o+3]=q.length>7?parseInt(q.slice(7,9),16):255}});x.putImageData(im,0,0);return c}
 // turn a picture without blurring it: blow it up with clean corners, turn, then pick pixels
@@ -74,7 +74,7 @@ function doll(o){const {C,A,O,cw}=gear(o),trim=o.aset?C.setTrim||RMP.gold:RMP['r
  if(C.handx){armP.s=C.x.x;armP.S=C.x.X;armP.n='#5a5470'}if(C.bone&&!o.g||O.y&&C.bone){armP.s='#f4efdc';armP.S='#c5b89c';armP.n='#ffffff'}
  const body=O.t;if(C.robe||O.robe){const y=O.y??17,r=rows(body);if(ps==='walk'||ps==='hit'){const cut=26-y,s=ps==='walk'?[1,0,-1,0][f]:0;add([y,O.xo||0,r.slice(0,cut).join('\n')],lean,up);r.slice(cut).forEach((l,j)=>add([26+j,O.xo||0,l],Math.round(s*(j+1)/4)+(j<2?0:0),j<1&&up<0?-0:0,pal,'h'+j));if(up<0)add([25,O.xo||0,r[cut-1]||''],lean,0,pal,'j')}else{const cut=26-y;add([y,O.xo||0,r.slice(cut).join('\n')],0,cut);add([y,O.xo||0,r.slice(0,cut).join('\n')],0,up)}}else add([O.y??17,O.xo||0,body],lean,up);
  if(M==='bow')wpn();
- const hb=up,hl=lean;if(C.over){wpn();add(ARM[ap],lean,up,armP,'arm')}add(hd,hl,hb,O.hp?{...pal,...O.hp}:pal,'hd');if(O.mask)add(O.mask,hl,hb);if(hat)add(hat,hl,hb);
+ const hb=up,hl=lean;if(C.over){wpn();add(ARM[ap],lean,up,armP,'arm')}if(!(hat&&hat[3]===2))add(hd,hl,hb,O.hp?{...pal,...O.hp}:pal,'hd');if(O.mask)add(O.mask,hl,hb);if(hat&&!(hat[3]===1&&o.g))add(hat,hl,hb);
  if(!C.over){if(M!=='bow')wpn();add(ARM[ap],lean,up,armP,'arm')}if(O.front)add(O.front,lean,up);
  return L}
 // one finished picture of the whole hero, 72 by 64, feet at 31,58
@@ -121,7 +121,7 @@ hats:[[4,2,`
 ..k22333333333k
 ..k122222222222k
 ..k899999999999k
-...kkkkkkkkkkkkk`],[-1,0,`
+...kkkkkkkkkkkkk`],[3,2,`
 ...kkkk
 .kkRrrrkkk
 kRrrkrrrrrk
@@ -145,7 +145,7 @@ k34k.k56677k.k43k
 ..kk555666667kk
 ..k555555555666k
 ..k5k5k5k5k5k5kk
-...kkkkkkkkkkkk`],[-2,-2,`
+...kkkkkkkkkkkk`],[1,1,`
 .........k
 .k......k9k
 k9k....k99!k....k
@@ -477,7 +477,7 @@ head:[[8,3,`
 ...k5566k
 ....k566k
 .....kk`]],
-hats:[[-5,0,`
+hats:[[-4,0,`
 ......kkkkk
 ....kk22334k
 ...k222k2334k
@@ -492,7 +492,7 @@ hats:[[-5,0,`
 .kk44333222223333444k
 k23333344444444433332k
 .kk222222222222222kk
-...kkkkkkkkkkkkkkk`],[-2,-1,`
+...kkkkkkkkkkkkkkk`],[0,-1,`
 .........kkkkk
 .......kk334444k
 ......k22333!!34k
@@ -503,7 +503,7 @@ k23333344444444433332k
 k33444444444444444433k
 k222333333333333332221k
 .kk11k2222222222k11kk
-...kkkkkkkkkkkkkk`],[3,1,`
+...kkkkkkkkkkkkkk`],[4,1,`
 .....kkkkkkk
 ...kk0077700kk
 ..k0077667700k
@@ -511,7 +511,7 @@ k222333333333333332221k
 .k07766996677k
 ..k5677!!7765k
 ..kk555995555k
-....kkkkkkkkk`],[-9,-3,`
+....kkkkkkkkk`],[-8,-3,`
 ...k......kk
 ..k9k...kk34kk
 ..k99k.k2233k4k
@@ -889,9 +889,10 @@ hats:[[3,2,`
 ..kk8999999999kk
 .k56667777777775k
 k5556666666666655k
-.kkkkkkkkkkkkkkkk`],[5,3,`
-...kSssnnssk
-...kksnwnskk`],[-1,0,`
+.kkkkkkkkkkkkkkkk`],[7,3,`
+.......SssnS
+.....SssnwnsS
+....hSsnnnssSh`,1],[1,0,`
 ......kk.kk
 ...kkkW!kW!kkk
 ..kWwwwkwwwkwwWk
@@ -1191,7 +1192,7 @@ hats:[[-1,4,`
 kGGGkkkkkkGGGk
 kgggk....kgggk
 .kkggggggggkk
-...kkkkkkkk`],[-6,4,`
+...kkkkkkkk`],[-4,4,`
 ......kk
 .....k99k
 ....k0!!0k
@@ -1218,7 +1219,7 @@ kgggk....kgggk
 k5667k
 k56677k
 k55667k
-.kkkkk`],[-9,-4,`
+.kkkkk`],[-6,-2,`
 ...........kk
 ..........k!!k
 ....k.....k!!k.....k
@@ -1599,7 +1600,7 @@ hats:[null,[5,1,`
 .kkkkkkkkkkkkk
 k6666666666667k
 k5665r56665r57k
-kkkkkkkkkkkkkkk`],[-2,-5,`
+kkkkkkkkkkkkkkk`],[-2,-1,`
 ...k.....k.....k
 ..k9k...k!k...k9k
 ..k9k...k!k...k9k
@@ -1619,7 +1620,7 @@ k89kk8998r8998kk98k
 ..k1122kkkkkkkkkk
 ..k11222kkkkkkkk
 ...k11222k
-....kkkkkk`]],
+....kkkkkk`,2]],
 body:[{hat:0,cols:[['black','red'],['blue','red'],['grey','purple']],back:[16,-5,`
 ..kk....kkk
 .k67kkkk677k
@@ -1941,14 +1942,14 @@ khihhhkSssrrrssk
 khihhhhkkkkkkk
 .khhhkk
 ..kkk`]],
-hats:[null,[-1,2,`
+hats:[null,[0,2,`
 ....k...kk...k
 ...kck.kcck.kck
 ...kcckkcckkcck
 ...kcccccccccck
 ...kcacfccdcacck
 ...kccccccccccck
-....kkkkkkkkkkk`],[-5,0,`
+....kkkkkkkkkkk`],[-3,0,`
 .kkk
 k9!!kkk
 k99!!!!kkkkk
@@ -1959,7 +1960,7 @@ k99!!!!kkkkk
 ...kkkk888888kkkkkkk
 .kk33344444444444433k
 .k222233333333333322k
-..kkkkkkkkkkkkkkkkkk`],[-10,-4,`
+..kkkkkkkkkkkkkkkkkk`],[-9,-4,`
 ...........k
 ..k.......kck.......k
 .kak.k...kccck...k.kgk
@@ -2319,7 +2320,7 @@ khihkmMnnnmknnnnnnnnnk
 .khhhkmMMnnnkkkkMnnnnnk
 ..khihkkMMMk....kkkMMnk
 ...kkk.kkkk........kkk`]],
-hats:[[-3,-1,`
+hats:[[-2,-1,`
 ......kkkkkkkk
 .....k22233333k
 .....k22233333k
@@ -2344,7 +2345,7 @@ k222233333333333332k
 .k1223k
 .k11223k
 ..k11222k
-...kkkkkk`],[-8,3,`
+...kkkkkk`],[-7,3,`
 ....kkkkkkk
 ...k2233333k
 ...k2233333k
@@ -2360,7 +2361,7 @@ k222233333333333332k
 .kkkkkkkkkkkkk
 k2233llk33llk3k
 k1222kLk22kLk2k
-.kkkkkkkkkkkkk`],[-8,-3,`
+.kkkkkkkkkkkkk`],[-7,-3,`
 ......k.....k......k
 .....k!k...k!k....k!k
 ......k!k.kk!kk..k!k
@@ -2686,7 +2687,7 @@ k!!9923334443kk
 ..k1223k
 ..k11223k
 ...k1122k
-....kkkk`],[-1,0,`
+....kkkk`],[1,0,`
 ...k...k...k
 ..k4k.k3k.k4kk
 .kk34k343k33k4k
@@ -2700,7 +2701,7 @@ k3322k........k3k
 k3422k
 .k2332k
 k33k22k
-.kk.kk`],[2,0,`
+.kk.kk`],[3,0,`
 .......kkkkk
 ......k66777kk
 .....k5667k777k
@@ -2710,7 +2711,7 @@ k33k22k
 .kkkkkkkkkkkkkkkkk
 k66677777777777777k
 .k555566666666665k
-..kkkkkkkkkkkkkkk`],[-2,-1,`
+..kkkkkkkkkkkkkkk`],[-1,-1,`
 ..kk.......kk
 .kg4k.....kg4k
 .kpg4k...kpg4k
@@ -3054,7 +3055,7 @@ hats:[[1,0,`
 ..k667777000000k
 ..k5kkkkkkkkkkkkk
 ..kkk!!!!!!!!!!!!k
-....kkkkkkkkkkkkk`],[-3,-1,`
+....kkkkkkkkkkkkk`],[3,0,`
 .kk...........kk
 kb3k.........kbbk
 kBbk.........kBbk
@@ -3426,7 +3427,7 @@ khhhhk9SsrrrRsk
 .khihhkSssrrsk
 ..khhhkkSsssk
 ...kkk..kkkk`]],
-hats:[[-4,1,`
+hats:[[-3,1,`
 .....kkkkkkkkk
 .....k22333333k
 .....k22333333k
@@ -3440,7 +3441,7 @@ kwrrwk22333333k
 ..kkkkkkkkkkkkkkkk
 .k2233333333333333k
 ..k11222222222221k
-...kkkkkkkkkkkkkk`],[-1,-1,`
+...kkkkkkkkkkkkkk`],[0,-1,`
 .......kkk...kkk
 ......k667k.k677k
 ......k5667k6777k
@@ -3457,7 +3458,7 @@ k5667777777777777776k
 .k899999999999k
 .kkkkkkkkkkkkkkkkk
 ...k!!!!!!!!!!!!!!k
-....kkkkkkkkkkkkkk`],[-12,1,`
+....kkkkkkkkkkkkkk`],[-11,1,`
 .......k.........
 ......k?k.....kkk
 ...kk..k..kk.krrrk
@@ -5478,6 +5479,21 @@ kwwwkkkkkkwwwwwwwk
 .......k9k..k9k
 ......k99kkk99k
 ......kkkkkkkkk`;
+WA.meteor=`
+.........o..o
+.......o.oo.oo
+......oo.oO.oo
+.....ooOooOOo
+...kkkkOOOOoo
+..k3344kkOOo
+.k233344kkOo
+k2233k334kO
+k223k2233kk
+k1222223k3k
+k12k2222 33k
+.k112222 2k
+..kk1111kk
+....kkkk`;
 WA.fire=`
 ....o
 ...oo..o
