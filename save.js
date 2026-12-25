@@ -1,13 +1,13 @@
 // Rumourlands accounts. The server decides levels, gold and items, and signs them. A browser only stores the signed copy, so editing it breaks the signature.
 const crypto=require('crypto'),{G}=require('./shared.js'),{quests}=require('./content.js');
-const {SL,ST,NM,PRE,SUF,LEG,MYTH,LG,LK,RM,PL,pick}=G,R=Math.random,CLS=['knight','mage','cleric','edge','gay','plague','ranger'];
+const {SL,ST,NM,PRE,SUF,LEG,MYTH,LG,LK,RM,PL,pick}=G,R=Math.random,CLS=['knight','mage','cleric','edge','gay','plague','ranger','dad','necro','gamble'],clsOf=id=>String(id).split('#')[0];
 const KEY=process.env.SAVE_KEY||crypto.createHash('sha256').update('rumour'+(process.env.RENDER_SERVICE_ID||'local')).digest('hex');
 const mac=s=>crypto.createHmac('sha256',KEY).update(s).digest('base64url').slice(0,24),sec=()=>Math.floor(Date.now()/1000);
 const str=i=>JSON.stringify([i.s,i.r,i.l,i.n,i.p,i.m,i.fx||'',i.u,i.c,i.t,...(i.j?[i.j]:[])]);
 const sign=(i,c)=>{i.c=c;i.t=sec();i.g=mac(str(i));return i},resign=i=>{i.g=mac(str(i));return i};
 const same=(a,b)=>typeof a==='string'&&a.length===b.length&&crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const sold=new Set(),spoon=i=>i.n==='Rusty Spoon'&&i.s==='w'&&i.r===0&&i.l===1&&i.p===8&&!i.u&&!i.fx&&!Object.keys(i.m||{}).length;
-function okItem(i,a){try{if(!i||typeof i!=='object')return false;if(!i.g&&spoon(i))return true;if(!same(i.g,mac(str(i)))||sold.has(i.g)||a.dead?.includes(i.g))return false;return !(i.t<=(i.c==='v'?a.pv||0:a.ch[i.c]?.pt||0))}catch{return false}}
+function okItem(i,a){try{if(!i||typeof i!=='object')return false;if(!i.g&&spoon(i))return true;if(!same(i.g,mac(str(i)))||sold.has(i.g)||a.dead?.includes(i.g))return false;return !(i.t<=(i.c==='v'?a.pv||0:Math.max(a.ch[i.c]?.pt||0,a.gone?.[i.c]||0)))}catch{return false}}
 const fresh=()=>({id:crypto.randomBytes(6).toString('hex'),gold:0,ren:0,mk:2,pity:0,best:null,d:[],cw:0,legs:[],tier:0,seals:[],pv:0,ch:{}});
 const pack=a=>{const j=JSON.stringify(a);return j+'~'+mac('acc'+j)};
 function unpack(t){try{const k=t.lastIndexOf('~'),j=t.slice(0,k);return k>0&&same(t.slice(k+1),mac('acc'+j))?JSON.parse(j):null}catch{return null}}
@@ -27,4 +27,4 @@ function audit(o){const a=fresh(),bad=[],hb={},chars={},it={},n0=(v,m)=>Number.i
  const vault=take(o.vault,'vault','v').slice(0,24);for(const c of CLS){const h=o.chars?.[c];if(!h||typeof h!=='object')continue;if(!int(h.lv,1,150))say(c,'level '+h.lv);if(!int(h.al||0,0,130))say(c,'artifact '+h.al);
   const eq={};for(const s in SL){const i=take([h.eq?.[s]],c,c)[0];if(i&&i.s===s)eq[s]=i}chars[c]={eq,bag:take(h.bag,c,c).slice(0,30)};a.ch[c]={lv:Math.max(1,n0(h.lv,150)),xp:Math.max(0,n0(h.xp,1e9)),al:n0(h.al,130),ap:0,pr:0,pt:0,hc:h.hc?1:0}}
  a.legs=[...new Set([...vault,...Object.values(chars).flatMap(h=>[...h.bag,...Object.values(h.eq)])].map(i=>i.fx).filter(Boolean))];return{a,bad,hb,vault,chars}}
-module.exports={sign,resign,okItem,fresh,pack,unpack,audit,quality,sold,CLS,LEGACY_END,sec};
+module.exports={sign,resign,okItem,fresh,pack,unpack,audit,quality,sold,CLS,clsOf,LEGACY_END,sec};
