@@ -44,6 +44,17 @@ input:not([type=checkbox]){width:100%;min-height:42px;border:2px solid #7a4a88;b
 @media(max-width:1180px) and (min-width:821px){#chat{bottom:10px;width:230px}#vit{width:340px}#hot button{width:58px;height:58px}#hot button.sm{width:46px;height:46px}#hr{gap:9px}#util button{width:38px;height:38px;min-height:38px}}
 @media(max-width:820px){#dock{left:auto;right:8px;transform:none;justify-items:end}#vit{position:fixed;left:8px;top:92px;width:160px}#money span{white-space:nowrap;font-size:12px}#vit #hpw{height:18px;line-height:18px;font-size:13px}#buffs{position:fixed;left:8px;top:140px;justify-content:flex-start;max-width:170px}#hr{flex-direction:column-reverse;align-items:flex-end;gap:7px}#hot{flex-wrap:wrap;width:186px;justify-content:flex-end}#hot button,#hot button.sm{width:56px;height:56px}#util button{width:42px;height:42px}#party{display:none}.bagw{grid-template-columns:1fr}.porw{grid-template-columns:150px 1fr}.eqs{grid-template-columns:repeat(2,62px)}#nudge{bottom:auto;top:30%}#hint{bottom:40%}.ck{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:820px){.two{grid-template-columns:1fr}.abs.row3{grid-template-columns:1fr}.gt>div{grid-template-columns:104px minmax(0,1fr)}}
+
+#hot button{overflow:visible;transition:transform .08s}#hot button.sm{overflow:visible}#hot img{border-radius:9px;image-rendering:pixelated}#hot button span{border-radius:0 0 9px 9px}
+#hot button u{border-radius:9px;background:conic-gradient(#0000 calc(var(--p,1)*360deg),#fff8 calc(var(--p,1)*360deg),#08030dcc calc(var(--p,1)*360deg + 5deg));font:800 28px/1 "Alegreya Sans";color:#fff;-webkit-text-stroke:5px #08030d;paint-order:stroke fill;text-shadow:none;z-index:1}
+#hot button.rdy u{background:none}#hot button u.soon{color:#ffdf5a}
+#hot button.cd img{filter:grayscale(1) brightness(.6)}#hot button.cd span{visibility:hidden}#hot button.cd,#hot button.sp.cd{border-color:#3a2b48}
+#hot button.rdy{border-color:#7dff8a;box-shadow:0 0 0 2px #0b0410,0 0 9px 1px #7dff8a88}#hot button.sp.rdy{border-color:var(--gold);box-shadow:0 0 0 2px #0b0410,0 0 12px 3px #ffcf4aaa}#hot button.sm.rdy{border-color:#b9a7d0;box-shadow:none}
+#hot button em{z-index:2}#hot button.combo{border-color:#ff2742!important;box-shadow:0 0 12px 3px #ff2742aa!important}#hot button.combo u{background:conic-gradient(#0000 calc(var(--p,1)*360deg),#ff274255 0)}
+@keyframes cdpop{0%{transform:scale(1.28);filter:brightness(2.6)}45%{transform:scale(1.06);filter:brightness(1.5)}100%{transform:none;filter:none}}#hot button.pop{animation:cdpop .38s ease-out}
+@keyframes cdno{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}#hot button.no{animation:cdno .14s 2;border-color:#ff5a4a!important}
+@media(prefers-reduced-motion:reduce){#hot button.pop,#hot button.no{animation:none}}
+@media(max-width:820px){#nudge{left:8px;top:200px;transform:none;max-width:190px;flex-wrap:wrap;font-size:14px;animation:none}}
 </style></head><body>
 <canvas id="c" aria-label="Game world"></canvas>
 <div id="hud" hidden>
